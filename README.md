@@ -32,7 +32,7 @@
 
 ## Demo
 
-![ward-box prompt-injection containment demo](.assets/demo.gif)
+![ward-box prompt-injection containment demo](./assets/demo.gif)
 
 
 
