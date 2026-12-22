@@ -1,0 +1,61 @@
+version: "3.8"
+
+networks:
+  # Completely isolated air-gapped network with no WAN/default route
+  sandbox_internal:
+    driver: bridge
+    internal: true
+  # Outbound bridge network attached ONLY to ward-proxy
+  external_net:
+    driver: bridge
+
+services:
+  ward-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ward-proxy
+    environment:
+      POLICY_PATH: /app/policy.yaml
+      AUDIT_LOG_PATH: /app/audit.jsonl
+      RUST_LOG: info
+      # Replace these placeholders via host env or a .env file for live API lookups
+      VT_API_KEY: ${VT_API_KEY:-demo-placeholder-vt-key}
+      ABUSEIPDB_API_KEY: ${ABUSEIPDB_API_KEY:-demo-placeholder-abuseipdb-key}
+    volumes:
+      - ./policy.yaml:/app/policy.yaml:ro
+      - ./audit.jsonl:/app/audit.jsonl
+    networks:
+      - sandbox_internal
+      - external_net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/ward-proxy", "--healthcheck"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 1s
+
+  ward-worker:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    container_name: ward-worker
+    depends_on:
+      ward-proxy:
+        condition: service_healthy
+    # Zero API keys are injected into the untrusted worker container
+    environment:
+      WARD_PROXY_URL: http://ward-proxy:8080
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    tmpfs:
+      - /tmp:size=64M,noexec
+    volumes:
+      - ./demo-attack:/evidence:ro
+    networks:
+      - sandbox_internal

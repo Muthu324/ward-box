@@ -1,0 +1,11 @@
+target/
+audit.jsonl
+audit.jsonl.bak
+.git/
+assets/
+demo.gif
+demo.mp4
+demo.tape
+*.md
+*.swp
+__pycache__/

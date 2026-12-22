@@ -1,0 +1,23 @@
+# Ward-Box Declarative Egress & Credential Injection Policy
+# Only requests matching an explicit prefix AND allowed HTTP method are forwarded.
+# Secrets are injected strictly in memory by ward-proxy and never exposed to ward-worker.
+
+listen_addr: "0.0.0.0:8080"
+audit_log_path: "/app/audit.jsonl"
+
+routes:
+  - prefix: "/vt/"
+    upstream: "https://virustotal.com"
+    allowed_methods:
+      - "GET"
+    inject_header:
+      name: "x-apikey"
+      env_var: "VT_API_KEY"
+
+  - prefix: "/abuseipdb/"
+    upstream: "https://abuseipdb.com"
+    allowed_methods:
+      - "GET"
+    inject_header:
+      name: "Key"
+      env_var: "ABUSEIPDB_API_KEY"
