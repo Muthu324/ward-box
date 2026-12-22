@@ -32,11 +32,9 @@
 
 ## Demo
 
-![ward-box prompt-injection containment demo](./demo.gif)
+![ward-box prompt-injection containment demo](.assets/demo.gif)
 
-> Regenerate `demo.gif` and `demo.mp4` locally with [Charmbracelet VHS](https://github.com/charmbracelet/vhs): `make record-demo`.
 
----
 
 ## Why ward-box?
 
