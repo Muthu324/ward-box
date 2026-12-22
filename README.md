@@ -1,8 +1,10 @@
-<div align="center">
+<h1 align="center">Ward-Box</h1>
 
-<img src="assets/logo.svg" alt="ward-box logo" width="100%" />
+<p align="center">
+  <strong>Zero-Trust Cage for AI SecOps</strong>
+</p>
 
-<p>
+<p align="center">
   <strong>Contain untrusted AI agents with air-gapped Docker networking, a default-deny Rust egress proxy, in-memory credential injection, and a tamper-evident SHA-256 forensic ledger.</strong>
 </p>
 
