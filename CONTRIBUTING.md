@@ -19,7 +19,7 @@ Be respectful, constructive, and focused on engineering quality and defensive se
 
 ```bash
 # 1. Fork and clone the repository
-git clone https://github.com/<your-username>/ward-box.git
+git clone https://github.com/Muthu324/ward-box.git
 cd ward-box
 
 # 2. Run Rust unit tests locally
