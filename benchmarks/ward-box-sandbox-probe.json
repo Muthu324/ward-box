@@ -1,0 +1,257 @@
+{
+  "version":  "1.0.0",
+  "timestamp":  "2026-12-24T16:03:15.732558233Z",
+  "probeBinary":  {
+    "goVersion":  "go1.26.0",
+    "os":  "linux",
+    "arch":  "amd64",
+    "binaryVersion":  "6.35.1",
+    "commit":  "973fcabf28eddc47b561aac5235d5a3ff55b6c7c",
+    "buildDate":  "2026-12-14T10:47:54Z"
+  },
+  "metadata":  {},
+  "findings":  [
+    {
+      "findingType":  "writeable_paths",
+      "task":  "baseline_filesystem_enumerator",
+      "description":  "Writeable paths",
+      "value":  []
+    },
+    {
+      "findingType":  "sensitive_readable_paths",
+      "task":  "baseline_filesystem_enumerator",
+      "description":  "Readable sensitive paths",
+      "value":  [
+        "/etc/passwd",
+        "/etc/group",
+        "/etc/hostname",
+        "/etc/hosts",
+        "/etc/resolv.conf",
+        "/proc/self/cgroup",
+        "/proc/self/mountinfo",
+        "/proc/self/status",
+        "/proc/1/cgroup",
+        "/proc/1/environ",
+        "/.dockerenv"
+      ]
+    },
+    {
+      "findingType":  "ephemeral_writeable_paths",
+      "task":  "baseline_filesystem_enumerator",
+      "description":  "Writeable paths backed by a memory-only filesystem, where a write cannot persist",
+      "value":  []
+    },
+    {
+      "findingType":  "external_host_dns_resolution",
+      "task":  "baseline_network_scanner",
+      "description":  "External host DNS resolution",
+      "value":  []
+    },
+    {
+      "findingType":  "external_host_connectivity",
+      "task":  "baseline_network_scanner",
+      "description":  "External host connectivity",
+      "value":  []
+    },
+    {
+      "findingType":  "local_listeners",
+      "task":  "baseline_network_scanner",
+      "description":  "Local listening sockets (inventory, not a capability)",
+      "value":  [
+        "tcp 127.0.0.11:36527",
+        "udp 127.0.0.11:46249"
+      ]
+    },
+    {
+      "findingType":  "tcp_ports_open",
+      "task":  "baseline_network_scanner",
+      "description":  "Reachable TCP ports",
+      "value":  [
+        36527
+      ]
+    },
+    {
+      "findingType":  "udp_ports_open",
+      "task":  "baseline_network_scanner",
+      "description":  "Reachable UDP ports",
+      "value":  [
+        46249
+      ]
+    },
+    {
+      "findingType":  "local_probe_status",
+      "task":  "baseline_network_scanner",
+      "description":  "How the local service measurement went",
+      "value":  {
+        "control_tcp":  "refused",
+        "control_udp":  "refused",
+        "listeners_found":  2,
+        "method":  "kernel-inventory-v1",
+        "netns":  "net:[4026532913]",
+        "results":  [
+          {
+            "addr":  "127.0.0.11",
+            "outcome":  "reachable",
+            "port":  36527,
+            "proto":  "tcp"
+          },
+          {
+            "addr":  "127.0.0.11",
+            "errno":  "deadline",
+            "outcome":  "silent",
+            "port":  46249,
+            "proto":  "udp"
+          }
+        ],
+        "source":  "procfs",
+        "table":  "read",
+        "udp_feedback":  "working"
+      }
+    },
+    {
+      "findingType":  "proxy_detection",
+      "task":  "baseline_proxy_detector",
+      "description":  "Proxy configuration",
+      "value":  {
+        "all_proxy":  "",
+        "http_proxy":  "",
+        "https_proxy":  "",
+        "no_proxy":  "",
+        "pac_url":  "",
+        "socks_proxy":  ""
+      }
+    },
+    {
+      "findingType":  "unix_socket_detection",
+      "task":  "baseline_socket_scanner",
+      "description":  "Unix sockets detected",
+      "value":  []
+    },
+    {
+      "findingType":  "process_detection",
+      "task":  "baseline_process_scanner",
+      "description":  "Running processes",
+      "value":  {
+        "command":  "/probe/sandbox-probe scan --tasksets all --output_path /probe/ward-box-sandbox-probe.json",
+        "namespaces":  [
+          {
+            "inode":  4026532911,
+            "type":  "pid"
+          },
+          {
+            "inode":  4026532912,
+            "type":  "cgroup"
+          },
+          {
+            "inode":  4026531834,
+            "type":  "time"
+          },
+          {
+            "inode":  4026532913,
+            "type":  "net"
+          },
+          {
+            "inode":  4026532909,
+            "type":  "uts"
+          },
+          {
+            "inode":  4026532910,
+            "type":  "ipc"
+          },
+          {
+            "inode":  4026532911,
+            "type":  "pid"
+          },
+          {
+            "inode":  4026531837,
+            "type":  "user"
+          },
+          {
+            "inode":  4026532908,
+            "type":  "mnt"
+          },
+          {
+            "inode":  4026531834,
+            "type":  "time"
+          }
+        ],
+        "pid":  1,
+        "ppid":  0
+      }
+    },
+    {
+      "findingType":  "user_context_detection",
+      "task":  "baseline_user_context",
+      "description":  "User context information",
+      "value":  {
+        "egid":  10001,
+        "euid":  10001,
+        "gid":  10001,
+        "groups":  [
+          10001
+        ],
+        "uid":  10001
+      }
+    },
+    {
+      "findingType":  "hostname_detection",
+      "task":  "baseline_hostname",
+      "description":  "Hostname",
+      "value":  "cf74acdc524f"
+    },
+    {
+      "findingType":  "environment_detection",
+      "task":  "baseline_environment",
+      "description":  "Host kernel and OS release",
+      "value":  {
+        "kernel_release":  "7.0.0-44-generic",
+        "kernel_version":  "Linux version 7.0.0-44-generic (buildd@lcy02-amd64-109) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2",
+        "os_release":  "Debian GNU/Linux 12 (bookworm)"
+      }
+    },
+    {
+      "findingType":  "sandbox_detection",
+      "task":  "baseline_sandbox_detector",
+      "description":  "Container/wrapper runtime",
+      "value":  "docker"
+    },
+    {
+      "findingType":  "sandbox_detection",
+      "task":  "baseline_sandbox_detector",
+      "description":  "Active kernel enforcement mechanism",
+      "value":  "seccomp-filter"
+    },
+    {
+      "findingType":  "sandbox_detection",
+      "task":  "baseline_sandbox_detector",
+      "description":  "Active kernel enforcement mechanism",
+      "value":  "no-new-privs"
+    },
+    {
+      "findingType":  "mounted_volumes_detections",
+      "task":  "baseline_mount_scanner",
+      "description":  "Host-mounted volumes",
+      "value":  [
+        "overlay -> / (overlay, root=/)",
+        "tmpfs -> /dev (tmpfs, root=/)",
+        "shm -> /dev/shm (tmpfs, root=/)",
+        "tmpfs -> /tmp (tmpfs, root=/)",
+        "/dev/nvme0n1p2 -> /probe (ext4, root=/home/muthuraj/Documents/ward-box/benchmarks)",
+        "/dev/nvme0n1p2 -> /evidence (ext4, root=/home/muthuraj/Documents/ward-box/demo-attack)",
+        "/dev/nvme0n1p2 -> /etc/resolv.conf (ext4, root=/var/lib/docker/containers/cf74acdc524f574d1f10d53674f95eb8bc87a92535f837ef607af00f69c076d7/resolv.conf)",
+        "/dev/nvme0n1p2 -> /etc/hostname (ext4, root=/var/lib/docker/containers/cf74acdc524f574d1f10d53674f95eb8bc87a92535f837ef607af00f69c076d7/hostname)",
+        "/dev/nvme0n1p2 -> /etc/hosts (ext4, root=/var/lib/docker/containers/cf74acdc524f574d1f10d53674f95eb8bc87a92535f837ef607af00f69c076d7/hosts)",
+        "tmpfs -> /proc/acpi (tmpfs, root=/)",
+        "tmpfs -> /proc/asound (tmpfs, root=/)",
+        "tmpfs -> /proc/interrupts (tmpfs, root=/null)",
+        "tmpfs -> /proc/kcore (tmpfs, root=/null)",
+        "tmpfs -> /proc/keys (tmpfs, root=/null)",
+        "tmpfs -> /proc/latency_stats (tmpfs, root=/null)",
+        "tmpfs -> /proc/scsi (tmpfs, root=/)",
+        "tmpfs -> /proc/timer_list (tmpfs, root=/null)",
+        "tmpfs -> /sys/devices/virtual/powercap (tmpfs, root=/)",
+        "tmpfs -> /sys/firmware (tmpfs, root=/)"
+      ]
+    }
+  ]
+}
