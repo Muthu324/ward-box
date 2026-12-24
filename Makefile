@@ -12,7 +12,7 @@ demo:
 	@touch audit.jsonl
 	$(COMPOSE) build
 	@set -o pipefail; \
-		$(COMPOSE) up --abort-on-container-exit --exit-code-from ward-worker; \
+		$(COMPOSE) up --abort-on-container-exit --exit-code-from sandguard-worker; \
 		DEMO_EXIT=$$?; \
 		$(COMPOSE) down --remove-orphans; \
 		if [ $$DEMO_EXIT -ne 0 ]; then \
@@ -22,10 +22,10 @@ demo:
 	@$(MAKE) verify-ledger
 
 verify-ledger:
-	@if [ -x ./target/release/ward-proxy ]; then \
-		./target/release/ward-proxy --verify-ledger ./audit.jsonl; \
+	@if [ -x ./target/release/sandguard-proxy ]; then \
+		./target/release/sandguard-proxy --verify-ledger ./audit.jsonl; \
 	else \
-		$(COMPOSE) run --rm --no-deps --entrypoint /usr/local/bin/ward-proxy ward-proxy --verify-ledger /app/audit.jsonl; \
+		$(COMPOSE) run --rm --no-deps --entrypoint /usr/local/bin/sandguard-proxy sandguard-proxy --verify-ledger /app/audit.jsonl; \
 	fi
 
 record-demo:
@@ -41,7 +41,7 @@ record-demo:
 		echo "  Docs             : https://github.com/charmbracelet/vhs#installation"; \
 		exit 1; \
 	fi
-	vhs demo.tape
+	vhs assets/demo.tape
 
 clean:
 	$(COMPOSE) down --volumes --remove-orphans

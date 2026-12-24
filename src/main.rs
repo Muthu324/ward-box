@@ -352,7 +352,7 @@ fn error_response(status: StatusCode, error: &str, reason: &str) -> Response {
         Json(ErrorBody {
             error: error.to_string(),
             reason: reason.to_string(),
-            policy: "ward-proxy",
+            policy: "sandguard-proxy",
         }),
     )
         .into_response()
@@ -392,7 +392,7 @@ async fn healthz() -> impl IntoResponse {
         StatusCode::OK,
         Json(serde_json::json!({
             "status": "ok",
-            "service": "ward-proxy"
+            "service": "sandguard-proxy"
         })),
     )
 }
@@ -528,7 +528,7 @@ async fn proxy_handler(State(state): State<AppState>, req: Request<Body>) -> Res
             if let Some(headers_mut) = response.headers_mut() {
                 copy_safe_response_headers(&upstream_headers, headers_mut);
                 headers_mut.insert(
-                    HeaderName::from_static("x-ward-proxy-decision"),
+                    HeaderName::from_static("x-sandguard-proxy-decision"),
                     HeaderValue::from_static("ALLOW"),
                 );
             }
@@ -552,7 +552,7 @@ async fn proxy_handler(State(state): State<AppState>, req: Request<Body>) -> Res
 
             let mut resp = error_response(StatusCode::BAD_GATEWAY, "upstream_unreachable", &reason);
             resp.headers_mut().insert(
-                HeaderName::from_static("x-ward-proxy-decision"),
+                HeaderName::from_static("x-sandguard-proxy-decision"),
                 HeaderValue::from_static("ALLOW"),
             );
             resp
@@ -660,7 +660,7 @@ async fn main() {
             }
             other => {
                 eprintln!("Unknown argument: {}", other);
-                eprintln!("Usage: ward-proxy [--verify-ledger [PATH] | --healthcheck]");
+                eprintln!("Usage: sandguard-proxy [--verify-ledger [PATH] | --healthcheck]");
                 std::process::exit(2);
             }
         }
@@ -693,7 +693,7 @@ async fn main() {
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(15))
-        .user_agent("ward-proxy/0.1.0")
+        .user_agent("sandguard-proxy/0.1.0")
         .build()
         .expect("failed to build reqwest client");
 
@@ -703,7 +703,7 @@ async fn main() {
         audit_log = %audit_path.display(),
         routes = policy.routes.len(),
         listen_addr = %listen_addr,
-        "starting ward-proxy zero-trust egress gateway"
+        "starting sandguard-proxy zero-trust egress gateway"
     );
 
     let state = AppState {
@@ -768,7 +768,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        env::temp_dir().join(format!("ward-proxy-test-{}-{}.jsonl", label, nanos))
+        env::temp_dir().join(format!("sandguard-proxy-test-{}-{}.jsonl", label, nanos))
     }
 
     #[test]

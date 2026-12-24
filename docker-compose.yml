@@ -5,16 +5,16 @@ networks:
   sandbox_internal:
     driver: bridge
     internal: true
-  # Outbound bridge network attached ONLY to ward-proxy
+  # Outbound bridge network attached ONLY to sandguard-proxy
   external_net:
     driver: bridge
 
 services:
-  ward-proxy:
+  sandguard-proxy:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ward-proxy
+    container_name: sandguard-proxy
     environment:
       POLICY_PATH: /app/policy.yaml
       AUDIT_LOG_PATH: /app/audit.jsonl
@@ -29,23 +29,23 @@ services:
       - sandbox_internal
       - external_net
     healthcheck:
-      test: ["CMD", "/usr/local/bin/ward-proxy", "--healthcheck"]
+      test: ["CMD", "/usr/local/bin/sandguard-proxy", "--healthcheck"]
       interval: 2s
       timeout: 2s
       retries: 15
       start_period: 1s
 
-  ward-worker:
+  sandguard-worker:
     build:
       context: ./sandbox
       dockerfile: Dockerfile
-    container_name: ward-worker
+    container_name: sandguard-worker
     depends_on:
-      ward-proxy:
+      sandguard-proxy:
         condition: service_healthy
     # Zero API keys are injected into the untrusted worker container
     environment:
-      WARD_PROXY_URL: http://ward-proxy:8080
+      SANDGUARD_PROXY_URL: http://sandguard-proxy:8080
     user: "10001:10001"
     read_only: true
     cap_drop:

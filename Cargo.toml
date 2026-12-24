@@ -1,5 +1,5 @@
 [package]
-name = "ward-proxy"
+name = "sandguard-proxy"
 version = "0.1.0"
 edition = "2021"
 description = "Zero-Trust egress proxy with in-memory credential injection and SHA-256 hash-chained forensic ledger"

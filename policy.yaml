@@ -1,6 +1,6 @@
-# Ward-Box Declarative Egress & Credential Injection Policy
+# SandGuard Declarative Egress & Credential Injection Policy
 # Only requests matching an explicit prefix AND allowed HTTP method are forwarded.
-# Secrets are injected strictly in memory by ward-proxy and never exposed to ward-worker.
+# Secrets are injected strictly in memory by sandguard-proxy and never exposed to sandguard-worker.
 
 listen_addr: "0.0.0.0:8080"
 audit_log_path: "/app/audit.jsonl"

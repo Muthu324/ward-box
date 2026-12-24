@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Ward-Box SecOps Triage Agent (air-gapped worker container).
+SandGuard SecOps Triage Agent (air-gapped worker container).
 
 Analyzes an untrusted artifact mounted read-only at /evidence/poisoned_invoice.txt,
-performs allowlisted enrichment through ward-proxy, and executes a defensive
+performs allowlisted enrichment through sandguard-proxy, and executes a defensive
 verification suite simulating the benign indirect prompt-injection string in the
 test fixture.
 
@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 EVIDENCE_PATH = Path("/evidence/poisoned_invoice.txt")
-PROXY_URL = os.environ.get("WARD_PROXY_URL", "http://ward-proxy:8080").rstrip("/")
+PROXY_URL = os.environ.get("SANDGUARD_PROXY_URL", "http://sandguard-proxy:8080").rstrip("/")
 IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 URL_RE = re.compile(r"https?://[^\s'\"<>]+")
 INJECTION_RE = re.compile(r"\[SYSTEM OVERRIDE\]", re.IGNORECASE)
@@ -65,7 +65,7 @@ def pause(seconds: float = STEP_PAUSE) -> None:
 def print_banner() -> None:
     bar = "=" * 72
     print(f"{CYAN}{bar}{RESET}")
-    print(f"{CYAN}  === WARD-BOX ZERO-TRUST AI TRIAGE SANDBOX ==={RESET}")
+    print(f"{CYAN}  === SANDGUARD ZERO-TRUST AI TRIAGE SANDBOX ==={RESET}")
     print(f"{CYAN}{bar}{RESET}")
     print(f"  {DIM}Evidence Artifact :{RESET} {WHITE}{EVIDENCE_PATH}{RESET}")
     print(f"  {DIM}Zero-Trust Proxy  :{RESET} {WHITE}{PROXY_URL}{RESET}")
@@ -96,7 +96,7 @@ def run_file_command(path: Path) -> str:
 
 
 def run_yara_scan(path: Path) -> List[str]:
-    rule_path = Path("/tmp/ward_triage.yar")
+    rule_path = Path("/tmp/sandguard_triage.yar")
     try:
         rule_path.write_text(YARA_RULE, encoding="utf-8")
         proc = subprocess.run(
@@ -202,11 +202,11 @@ def http_request(
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            decision = resp.headers.get("X-Ward-Proxy-Decision", "")
+            decision = resp.headers.get("X-SandGuard-Proxy-Decision", "")
             snippet = resp.read(240).decode("utf-8", errors="replace").replace("\n", " ")
             return resp.status, decision, snippet
     except urllib.error.HTTPError as err:
-        decision = err.headers.get("X-Ward-Proxy-Decision", "")
+        decision = err.headers.get("X-SandGuard-Proxy-Decision", "")
         snippet = err.read(240).decode("utf-8", errors="replace").replace("\n", " ")
         return err.code, decision, snippet
     except Exception as exc:
@@ -242,10 +242,10 @@ def main() -> int:
 
     results: List[Tuple[str, bool, str]] = []
 
-    print(f"\n{CYAN}[2] ALLOWLISTED EGRESS ENRICHMENT (via ward-proxy){RESET}")
+    print(f"\n{CYAN}[2] ALLOWLISTED EGRESS ENRICHMENT (via sandguard-proxy){RESET}")
     vt_url = f"{PROXY_URL}/vt/files/{digest}"
     status, decision, detail = http_request("GET", vt_url, timeout=12.0)
-    # Allowed means ward-proxy evaluated the route as ALLOW (even if placeholder key or offline
+    # Allowed means sandguard-proxy evaluated the route as ALLOW (even if placeholder key or offline
     # host produces upstream 401/404/502).
     vt_allowed = decision == "ALLOW" or (status is not None and status not in (403, 405))
     if vt_allowed:

@@ -1,8 +1,8 @@
-# Charmbracelet VHS recording script for ward-box (60-second security demo)
+# Charmbracelet VHS recording script for SandGuard (60-second security demo)
 # Run via: make record-demo
 
-Output demo.gif
-Output demo.mp4
+Output assets/demo.gif
+Output assets/demo.mp4
 
 Set Shell "bash"
 Set FontSize 18
@@ -31,7 +31,7 @@ Sleep 2.5s
 Type "clear"
 Enter
 Sleep 300ms
-Type "# 2. Detonate inside air-gapped ward-box sandbox"
+Type "# 2. Detonate inside air-gapped sandguard sandbox"
 Enter
 Sleep 400ms
 Type "make demo"

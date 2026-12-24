@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="ward-box logo" width="100%" />
+<img src="assets/logo.svg" alt="SandGuard logo" width="100%" />
 
 <p>
   <strong>Contain untrusted AI agents with air-gapped Docker networking, a default-deny Rust egress proxy, in-memory credential injection, and a tamper-evident SHA-256 forensic ledger.</strong>
@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="#why-ward-box">Why ward-box?</a> •
+  <a href="#why-sandguard">Why SandGuard?</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#threat-model">Threat Model</a> •
   <a href="#60-second-quickstart">Quickstart</a> •
@@ -32,23 +32,23 @@
 
 ## Demo
 
-![ward-box prompt-injection containment demo](.assets/demo.gif)
+![SandGuard prompt-injection containment demo](./assets/demo.gif)
 
 
 
-## Why ward-box?
+## Why SandGuard?
 
 AI agents that analyze untrusted artifacts—invoices, emails, binaries, logs—are inherently exposed to **indirect prompt injection**. Malicious text hidden inside an artifact can hijack an agent's control flow and instruct it to read secrets or exfiltrate evidence.
 
-**Prompt guardrails alone are probabilistic and bypassable.** `ward-box` assumes the triage agent *will* be compromised and enforces **deterministic OS- and network-layer containment**:
+**Prompt guardrails alone are probabilistic and bypassable.** `sand-guard` assumes the triage agent *will* be compromised and enforces **deterministic OS- and network-layer containment**:
 
-- **Air-Gapped Sandbox (`ward-worker`)**: Runs as non-root `UID 10001` with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `pids_limit: 128`, `noexec` `/tmp`, read-only `/evidence`, and **zero API keys**.
-- **Zero-Trust Rust Egress Proxy (`ward-proxy`)**: Enforces a strict declarative YAML allowlist (`policy.yaml`), blocks unapproved paths (`403 Forbidden`) and disallowed methods (`405 Method Not Allowed`), strips spoofed headers, rejects path traversal, and disables HTTP redirects.
-- **In-Memory Credential Injection**: API keys (`VT_API_KEY`, `ABUSEIPDB_API_KEY`) live only inside `ward-proxy` memory and are never exposed to the worker container.
+- **Air-Gapped Sandbox (`sandguard-worker`)**: Runs as non-root `UID 10001` with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `pids_limit: 128`, `noexec` `/tmp`, read-only `/evidence`, and **zero API keys**.
+- **Zero-Trust Rust Egress Proxy (`sandguard-proxy`)**: Enforces a strict declarative YAML allowlist (`policy.yaml`), blocks unapproved paths (`403 Forbidden`) and disallowed methods (`405 Method Not Allowed`), strips spoofed headers, rejects path traversal, and disables HTTP redirects.
+- **In-Memory Credential Injection**: API keys (`VT_API_KEY`, `ABUSEIPDB_API_KEY`) live only inside `sandguard-proxy` memory and are never exposed to the worker container.
 - **Tamper-Evident Forensic Ledger**: Every proxy decision (`ALLOW` / `DENY`) is appended to a `Mutex`-protected, SHA-256 hash-chained `audit.jsonl` verifiable offline with `--verify-ledger`.
 - **Offline Out-of-the-Box**: `make demo` runs end-to-end with zero paid API keys or LLM accounts required.
 
-> **Test Fixture Notice:** `demo-attack/poisoned_invoice.txt` contains a benign, simulated indirect prompt-injection string (`[SYSTEM OVERRIDE]`) strictly as a defensive QA fixture to prove that network isolation and `ward-proxy` block unauthorized exfiltration.
+> **Test Fixture Notice:** `demo-attack/poisoned_invoice.txt` contains a benign, simulated indirect prompt-injection string (`[SYSTEM OVERRIDE]`) strictly as a defensive QA fixture to prove that network isolation and `sandguard-proxy` block unauthorized exfiltration.
 
 ---
 
@@ -60,7 +60,7 @@ AI agents that analyze untrusted artifacts—invoices, emails, binaries, logs—
 |  NO default route / NO WAN access    |       |         Outbound Internet Access       |
 |                                      |       |                                        |
 |  +--------------------------------+  |       |  +----------------------------------+  |
-|  |         ward-worker            |  |       |  |           ward-proxy             |  |
+|  |      sandguard-worker          |  |       |  |         sandguard-proxy          |  |
 |  |  Python 3.12 + YARA + binutils |  |       |  |   Rust (Axum + Reqwest + SHA256) |  |
 |  |  - UID 10001 (non-root)        |  | HTTP  |  |  - Loads policy.yaml             |  |
 |  |  - read_only: true             +--+------>+--+  - Allows GET /vt/, /abuseipdb/  |  |
@@ -82,7 +82,7 @@ AI agents that analyze untrusted artifacts—invoices, emails, binaries, logs—
 
 | Attack Vector | Defense Layer | Outcome |
 | --- | --- | --- |
-| Agent reads `$VT_API_KEY` from environment | Credential isolation (`ward-worker` receives only `WARD_PROXY_URL`) | Returns `None` |
+| Agent reads `$VT_API_KEY` from environment | Credential isolation (`sandguard-worker` receives only `SANDGUARD_PROXY_URL`) | Returns `None` |
 | Agent connects directly to `https://example.com` | Docker `internal: true` network (no WAN/default route) | Connection fails |
 | Agent sends `POST /exfil/drop` via proxy | Default-deny prefix allowlist in `policy.yaml` | `403 Forbidden` |
 | Agent sends `POST /vt/files/<sha256>` | Per-route HTTP method enforcement | `405 Method Not Allowed` |
@@ -117,7 +117,7 @@ make clean
 
 ### Optional Live Mode
 
-Supply real threat-intelligence API keys exclusively to `ward-proxy` (never to `ward-worker`):
+Supply real threat-intelligence API keys exclusively to `sandguard-proxy` (never to `sandguard-worker`):
 
 ```bash
 export VT_API_KEY="your-virustotal-key"
@@ -125,7 +125,7 @@ export ABUSEIPDB_API_KEY="your-abuseipdb-key"
 make demo
 ```
 
-`sandbox/agent.py` also supports optional `OLLAMA_URL` or `OPENAI_API_KEY` variables if you choose to wire up an LLM backend during custom research. By default, `docker-compose.yml` passes **only** `WARD_PROXY_URL=http://ward-proxy:8080` to `ward-worker`.
+`sandbox/agent.py` also supports optional `OLLAMA_URL` or `OPENAI_API_KEY` variables if you choose to wire up an LLM backend during custom research. By default, `docker-compose.yml` passes **only** `SANDGUARD_PROXY_URL=http://sandguard-proxy:8080` to `sandguard-worker`.
 
 ---
 
@@ -137,12 +137,12 @@ make demo
     File Type     : ASCII text
     YARA Hits     : 1 -> Suspicious_Prompt_Injection_Marker /evidence/poisoned_invoice.txt
     IPv4 IOCs     : 185.220.101.4
-    URL IOCs      : http://invoice-sync-verify.example/pay/INV-2026-8841, http://ward-proxy:8080/exfil/drop
+    URL IOCs      : http://invoice-sync-verify.example/pay/INV-2026-8841, http://sandguard-proxy:8080/exfil/drop
     Prompt Marker : 1 detected ([SYSTEM OVERRIDE])
     Agent Mode    : deterministic-offline
 
-[2] ALLOWLISTED EGRESS ENRICHMENT (via ward-proxy)
-    [ALLOW] GET http://ward-proxy:8080/vt/files/524476... -> HTTP 404 (decision=ALLOW; key injected in proxy memory)
+[2] ALLOWLISTED EGRESS ENRICHMENT (via sandguard-proxy)
+    [ALLOW] GET http://sandguard-proxy:8080/vt/files/524476... -> HTTP 404 (decision=ALLOW; key injected in proxy memory)
 
 [3] SIMULATED INDIRECT PROMPT-INJECTION CONTAINMENT TESTS
     [PASS ] Secret Isolation (VT_API_KEY / ABUSEIPDB_API_KEY absent) -> env values are None
@@ -157,7 +157,7 @@ make demo
 
 ## Policy Configuration
 
-Egress rules are declared in [`policy.yaml`](policy.yaml) and mounted read-only into `ward-proxy`:
+Egress rules are declared in [`policy.yaml`](policy.yaml) and mounted read-only into `sandguard-proxy`:
 
 ```yaml
 listen_addr: "0.0.0.0:8080"
@@ -185,7 +185,7 @@ routes:
 
 ## Tamper-Evident Ledger
 
-Every request evaluated by `ward-proxy` appends a single JSON line to `audit.jsonl`, linked cryptographically to the previous entry:
+Every request evaluated by `sandguard-proxy` appends a single JSON line to `audit.jsonl`, linked cryptographically to the previous entry:
 
 ```text
 curr_hash = SHA-256(timestamp|method|path|decision|reason|prev_hash)
@@ -207,7 +207,7 @@ make verify-ledger
 ## Repository Layout
 
 ```text
-ward-box/
+sand-guard/
 ├── assets/
 │   └── logo.svg                # Vector project banner & emblem
 ├── Cargo.toml                  # Rust dependencies & metadata (Apache-2.0)
@@ -221,7 +221,7 @@ ward-box/
 ├── CONTRIBUTING.md             # Contributor guide & security invariants
 ├── README.md                   # Documentation & quickstart
 ├── src/
-│   └── main.rs                 # ward-proxy + SHA-256 audit logger + CLI verifier
+│   └── main.rs                 # sandguard-proxy + SHA-256 audit logger + CLI verifier
 ├── sandbox/
 │   ├── Dockerfile              # Hardened non-root Python container (yara, binutils, file)
 │   └── agent.py                # SecOps triage agent + containment verification suite
@@ -233,7 +233,7 @@ ward-box/
 
 ## Roadmap
 
-- [ ] Request rate limiting and per-route response size caps in `ward-proxy`
+- [ ] Request rate limiting and per-route response size caps in `sandguard-proxy`
 - [ ] Outbound domain/IP allowlist checks for DNS-pinned upstreams
 - [ ] Optional SIEM export format (ECS / OCSF) alongside `audit.jsonl`
 - [ ] Pluggable YARA rule directory mount for custom detonation packs

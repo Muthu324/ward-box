@@ -8,11 +8,11 @@ COPY Cargo.toml Cargo.lock ./
 RUN mkdir -p src \
     && echo 'fn main() {}' > src/main.rs \
     && cargo build --release \
-    && rm -rf src target/release/ward-proxy target/release/deps/ward_proxy*
+    && rm -rf src target/release/sandguard-proxy target/release/deps/sandguard_proxy*
 
-# Build the actual ward-proxy binary (invalidate cached dummy fingerprint and mtime)
+# Build the actual sandguard-proxy binary (invalidate cached dummy fingerprint and mtime)
 COPY src ./src
-RUN rm -rf target/release/.fingerprint/ward-proxy* target/release/ward-proxy target/release/deps/ward_proxy* \
+RUN rm -rf target/release/.fingerprint/sandguard-proxy* target/release/sandguard-proxy target/release/deps/sandguard_proxy* \
     && touch src/main.rs \
     && cargo build --release
 
@@ -24,9 +24,9 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY --from=builder /build/target/release/ward-proxy /usr/local/bin/ward-proxy
+COPY --from=builder /build/target/release/sandguard-proxy /usr/local/bin/sandguard-proxy
 COPY policy.yaml /app/policy.yaml
 
 EXPOSE 8080
 
-ENTRYPOINT ["/usr/local/bin/ward-proxy"]
+ENTRYPOINT ["/usr/local/bin/sandguard-proxy"]

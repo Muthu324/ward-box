@@ -1,6 +1,6 @@
-# Contributing to ward-box
+# Contributing to sand-guard
 
-Thank you for your interest in improving `ward-box`! Contributions that strengthen sandbox isolation, expand declarative policy capabilities, add forensic tooling, or improve documentation are very welcome.
+Thank you for your interest in improving `sand-guard`! Contributions that strengthen sandbox isolation, expand declarative policy capabilities, add forensic tooling, or improve documentation are very welcome.
 
 ## Code of Conduct
 
@@ -19,8 +19,8 @@ Be respectful, constructive, and focused on engineering quality and defensive se
 
 ```bash
 # 1. Fork and clone the repository
-git clone https://github.com/<your-username>/ward-box.git
-cd ward-box
+git clone https://github.com/<your-username>/sand-guard.git
+cd sand-guard
 
 # 2. Run Rust unit tests locally
 cargo test
@@ -37,10 +37,10 @@ make clean
 
 ## Security-First Guidelines
 
-Because `ward-box` is a security boundary project, every pull request must preserve these core invariants:
+Because `sand-guard` is a security boundary project, every pull request must preserve these core invariants:
 
-1. **Zero secrets in `ward-worker`**: Never pass API keys, tokens, or host credentials into `ward-worker`'s environment or volume mounts.
-2. **Strict network air-gap**: `ward-worker` must remain attached exclusively to `sandbox_internal` (`internal: true`).
+1. **Zero secrets in `sandguard-worker`**: Never pass API keys, tokens, or host credentials into `sandguard-worker`'s environment or volume mounts.
+2. **Strict network air-gap**: `sandguard-worker` must remain attached exclusively to `sandbox_internal` (`internal: true`).
 3. **Default-deny egress**: Any new proxy route must be declared explicitly in `policy.yaml` with minimal `allowed_methods`.
 4. **No secret logging**: Never print, trace, return, or audit injected credential header values.
 5. **Immutable audit trail**: Policy decisions must continue to flow through the `Mutex`-protected SHA-256 hash chain in `src/main.rs` and pass `--verify-ledger`.
@@ -73,4 +73,4 @@ Because `ward-box` is a security boundary project, every pull request must prese
 
 ## License
 
-By contributing to `ward-box`, you agree that your contributions will be licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for full details.
+By contributing to `sand-guard`, you agree that your contributions will be licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for full details.
