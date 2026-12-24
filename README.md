@@ -2,8 +2,6 @@
 
 <h1 align="center">SandGuard</h1>
 
-<img src="assets/logo.svg" alt="SandGuard logo" width="100%" />
-
 <p align="center">
   <strong>Zero-Trust Cage for AI SecOps</strong>
 </p>
