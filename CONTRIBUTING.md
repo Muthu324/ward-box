@@ -19,7 +19,7 @@ Be respectful, constructive, and focused on engineering quality and defensive se
 
 ```bash
 # 1. Fork and clone the repository
-git clone https://github.com/<your-username>/sand-guard.git
+git clone https://github.com/Muthu324/sand-guard.git
 cd sand-guard
 
 # 2. Run Rust unit tests locally

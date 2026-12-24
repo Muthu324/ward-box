@@ -1,3 +1,4 @@
 /target/
 *.mp4
 audit.jsonl.bak
+audit.jsonl
